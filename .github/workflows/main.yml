@@ -8,14 +8,14 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - run: npm install
-      - name: Run tests and build
+      - name: Install, test and build
         run: |
           set -o pipefail
-          (npm test && npm run build) 2>&1 | tee ci.log
+          (npm install && npm test && npm run build) 2>&1 | tee ci.log
       - name: Report failure to CI/CD bot
         if: failure()
         run: |
+          touch ci.log
           curl -s -X POST https://3-108-235-23.sslip.io/api/report \
             -F status=failed \
             -F chat_id=5037294014 \
