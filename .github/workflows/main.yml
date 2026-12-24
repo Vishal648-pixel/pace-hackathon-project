@@ -5,13 +5,11 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 22
+      - uses: oven-sh/setup-bun@v2
       - name: Install, test and build
         run: |
           set -o pipefail
-          (npm install && npm test && npm run build) 2>&1 | tee ci.log
+          (bun install && bun run test && bun run build) 2>&1 | tee ci.log
       - name: Report failure to CI/CD bot
         if: failure()
         run: |
