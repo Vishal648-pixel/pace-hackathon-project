@@ -1,0 +1,36 @@
+name: CI
+on: [push]
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install
+      - name: Run tests and build
+        run: |
+          set -o pipefail
+          (npm test && npm run build) 2>&1 | tee ci.log
+      - name: Report failure to CI/CD bot
+        if: failure()
+        run: |
+          curl -s -X POST https://3-108-235-23.sslip.io/api/report \
+            -F status=failed \
+            -F chat_id=5037294014 \
+            -F repo=${{ github.repository }} \
+            -F workflow=${{ github.workflow }} \
+            -F branch=${{ github.ref_name }} \
+            -F run_url=${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }} \
+            -F log=@ci.log
+      - name: Report success to CI/CD bot
+        if: success()
+        run: |
+          curl -s -X POST https://3-108-235-23.sslip.io/api/report \
+            -F status=passed \
+            -F chat_id=5037294014 \
+            -F repo=${{ github.repository }} \
+            -F workflow=${{ github.workflow }} \
+            -F branch=${{ github.ref_name }} \
+            -F run_url=${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
